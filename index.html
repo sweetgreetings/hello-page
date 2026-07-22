@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>홍정희 | 연구원</title>
+<style>
+  :root {
+    --navy: #003668;
+    --navy-dark: #002347;
+    --red: #e6002d;
+    --gray: #595757;
+    --bg: #f4f7fb;
+    --card-bg: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+      "Malgun Gothic", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  .logo-wrap {
+    text-align: center;
+    padding: 28px 16px 12px;
+  }
+
+  .logo-wrap img {
+    width: 160px;
+    max-width: 60%;
+    height: auto;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+    color: #fff;
+    border-radius: 20px;
+    margin: 12px 16px 24px;
+    padding: 36px 24px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 54, 104, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .hero:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 44px rgba(0, 54, 104, 0.45);
+  }
+
+  .hero .name {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .hero .title {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 999px;
+    font-size: 0.85rem;
+  }
+
+  .hero .tagline {
+    margin-top: 16px;
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  section {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  .section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 32px 0 14px;
+    padding-left: 10px;
+    border-left: 4px solid var(--red);
+  }
+
+  .intro p {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    font-size: 0.95rem;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 54, 104, 0.15);
+  }
+
+  .card .icon {
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+  }
+
+  .card .label {
+    font-weight: 600;
+    color: var(--navy-dark);
+    font-size: 0.95rem;
+  }
+
+  .contact {
+    text-align: center;
+    margin: 36px 0 48px;
+  }
+
+  .contact .btn {
+    display: inline-block;
+    background: var(--navy);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 14px 32px;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(0, 54, 104, 0.3);
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+
+  .contact .btn:hover {
+    background: var(--navy-dark);
+    transform: translateY(-2px);
+  }
+
+  .contact .email-text {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: var(--gray);
+  }
+
+  .contact .btn-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .contact .btn-outline {
+    display: inline-block;
+    background: #fff;
+    color: var(--navy);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 12px 28px;
+    border-radius: 999px;
+    border: 2px solid var(--navy);
+    cursor: pointer;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+
+  .contact .btn-outline:hover {
+    background: var(--navy);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 32px;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--navy-dark);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .divider {
+    max-width: 640px;
+    margin: 8px auto 0;
+    border: none;
+    border-top: 1px solid #dde5f0;
+  }
+
+  .clock-card {
+    max-width: 340px;
+    margin: 36px auto 56px;
+    background: linear-gradient(160deg, #ffffff 0%, #eaf2fb 100%);
+    border-radius: 24px;
+    box-shadow: 0 12px 32px rgba(0, 54, 104, 0.1);
+    padding: 40px 32px;
+    text-align: center;
+  }
+
+  .clock-card .clock-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: #98a2b3;
+    text-transform: uppercase;
+  }
+
+  .clock-card .clock-time {
+    margin-top: 14px;
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: #1f2937;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .clock-card .clock-date {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    color: #9aa5b4;
+  }
+
+  .auth-card {
+    max-width: 380px;
+    margin: 0 auto 56px;
+    background: var(--card-bg);
+    border-radius: 24px;
+    box-shadow: 0 12px 32px rgba(0, 54, 104, 0.08);
+    padding: 32px 28px;
+  }
+
+  .auth-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    background: #f0f4fa;
+    border-radius: 999px;
+    padding: 4px;
+  }
+
+  .auth-tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 10px 0;
+    border-radius: 999px;
+    font-weight: 600;
+    color: var(--gray);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .auth-tab.active {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  .auth-form {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .auth-form.active {
+    display: flex;
+  }
+
+  .auth-form input {
+    border: 1px solid #dbe3ee;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .auth-form input:focus {
+    border-color: var(--navy);
+  }
+
+  .auth-submit {
+    margin-top: 4px;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s ease;
+  }
+
+  .auth-submit:hover {
+    background: var(--navy-dark);
+  }
+
+  .auth-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .auth-message {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    text-align: center;
+    min-height: 1.2em;
+  }
+
+  .auth-message.error {
+    color: var(--red);
+  }
+
+  .auth-message.success {
+    color: #1a7f37;
+  }
+
+  .auth-gate {
+    padding: 56px 16px 40px;
+  }
+
+  .welcome-bar {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 20px;
+    text-align: center;
+  }
+
+  .welcome-bar.active {
+    display: flex;
+  }
+
+  .welcome-bar .greeting {
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .welcome-bar .logout-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    color: #fff;
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.85rem;
+    transition: background 0.15s ease;
+  }
+
+  .welcome-bar .logout-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  #mainContent {
+    display: none;
+  }
+
+  .top-nav {
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 16px;
+    background: var(--bg);
+  }
+
+  .rag-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--navy);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 8px 18px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(0, 54, 104, 0.25);
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+
+  .rag-btn:hover {
+    background: var(--navy-dark);
+    transform: translateY(-2px);
+  }
+
+  @media (min-width: 640px) {
+    .clock-card {
+      padding: 48px 40px;
+    }
+
+    .clock-card .clock-time {
+      font-size: 3.1rem;
+    }
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .card {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .hero {
+      padding: 48px 24px;
+    }
+
+    .hero .name {
+      font-size: 2rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="top-nav">
+    <a href="chatbot.html" class="rag-btn">🤖 RAG 챗봇</a>
+  </div>
+
+  <div class="welcome-bar" id="welcomeBar">
+    <div class="greeting" id="welcomeGreeting"></div>
+    <button type="button" class="logout-btn" id="logoutBtn">로그아웃</button>
+  </div>
+
+  <div id="mainContent">
+
+  <div class="logo-wrap">
+    <img src="재정경제부.svg" alt="재정경제부 로고">
+  </div>
+
+  <section>
+    <div class="hero">
+      <div class="name">홍정희</div>
+      <div class="title">연구원</div>
+      <div class="tagline">재정경제부의 온라인 여론 추이를 추적하는 사람</div>
+    </div>
+
+    <div class="section-title">소개</div>
+    <div class="intro">
+      <p>
+        홍정희 연구원은 재정경제부에서 온라인 여론 추이를 추적하는 일을 하고 있습니다.
+        온라인 기사와 커뮤니티를 모니터링하고, 온라인 여론 빅데이터를 분석하며,
+        매주 여론 동향을 정리합니다.
+        이 세 가지 업무를 중심으로 온라인 여론의 흐름을 꾸준히 살펴보고 있습니다.
+      </p>
+    </div>
+
+    <div class="section-title">담당 업무</div>
+    <div class="cards">
+      <div class="card">
+        <div class="icon">📰</div>
+        <div class="label">온라인 기사 및<br>커뮤니티 모니터링</div>
+      </div>
+      <div class="card">
+        <div class="icon">📊</div>
+        <div class="label">온라인 여론<br>빅데이터</div>
+      </div>
+      <div class="card">
+        <div class="icon">🗓️</div>
+        <div class="label">주간여론동향</div>
+      </div>
+    </div>
+
+    <div class="contact">
+      <div class="btn-row">
+        <a class="btn" href="mailto:mercy26@korea.kr">이메일 보내기</a>
+        <button class="btn-outline" id="copyEmailBtn" type="button">이메일 복사</button>
+      </div>
+      <div class="email-text">mercy26@korea.kr</div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <div class="clock-card">
+    <div class="clock-label">CURRENT TIME</div>
+    <div class="clock-time" id="clockTime">00:00:00</div>
+    <div class="clock-date" id="clockDate">-</div>
+  </div>
+
+  </div>
+
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card" id="authCard">
+      <div class="auth-tabs" id="authTabs">
+        <button type="button" class="auth-tab active" data-tab="login">로그인</button>
+        <button type="button" class="auth-tab" data-tab="signup">회원가입</button>
+      </div>
+
+      <form class="auth-form active" id="loginForm">
+        <input type="text" id="loginId" placeholder="아이디" autocomplete="username" required>
+        <input type="password" id="loginPassword" placeholder="비밀번호" autocomplete="current-password" required>
+        <button type="submit" class="auth-submit">로그인</button>
+      </form>
+
+      <form class="auth-form" id="signupForm">
+        <input type="text" id="signupId" placeholder="아이디" autocomplete="username" required>
+        <input type="password" id="signupPassword" placeholder="비밀번호" autocomplete="new-password" required>
+        <button type="submit" class="auth-submit">회원가입</button>
+      </form>
+
+      <div class="auth-message" id="authMessage"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">복사되었습니다!</div>
+
+  <script>
+    const copyEmailBtn = document.getElementById('copyEmailBtn');
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function showToast() {
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+
+    copyEmailBtn.addEventListener('click', () => {
+      const email = 'mercy26@korea.kr';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(showToast, () => {
+          fallbackCopy(email);
+          showToast();
+        });
+      } else {
+        fallbackCopy(email);
+        showToast();
+      }
+    });
+
+    const clockTimeEl = document.getElementById('clockTime');
+    const clockDateEl = document.getElementById('clockDate');
+
+    function updateClock() {
+      const now = new Date();
+
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      clockTimeEl.textContent = `${hh}:${mm}:${ss}`;
+
+      clockDateEl.textContent = now.toLocaleDateString('ko-KR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'long',
+      });
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const authTabs = document.getElementById('authTabs');
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const authMessage = document.getElementById('authMessage');
+    const authGate = document.getElementById('authGate');
+    const mainContent = document.getElementById('mainContent');
+    const welcomeBar = document.getElementById('welcomeBar');
+    const welcomeGreeting = document.getElementById('welcomeGreeting');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    function setAuthMessage(text, type) {
+      authMessage.textContent = text || '';
+      authMessage.className = 'auth-message' + (type ? ' ' + type : '');
+    }
+
+    function showLoggedIn(loginId) {
+      authGate.style.display = 'none';
+      mainContent.style.display = 'block';
+      welcomeBar.classList.add('active');
+      welcomeGreeting.textContent = `${loginId}님 환영합니다`;
+      setAuthMessage('');
+    }
+
+    function showLoggedOut() {
+      authGate.style.display = 'block';
+      mainContent.style.display = 'none';
+      welcomeBar.classList.remove('active');
+      loginForm.classList.add('active');
+      signupForm.classList.remove('active');
+      authTabs.querySelector('[data-tab="login"]').classList.add('active');
+      authTabs.querySelector('[data-tab="signup"]').classList.remove('active');
+    }
+
+    authTabs.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('.auth-tab');
+      if (!tabBtn) return;
+
+      authTabs.querySelectorAll('.auth-tab').forEach((btn) => btn.classList.remove('active'));
+      tabBtn.classList.add('active');
+      setAuthMessage('');
+
+      if (tabBtn.dataset.tab === 'login') {
+        loginForm.classList.add('active');
+        signupForm.classList.remove('active');
+      } else {
+        signupForm.classList.add('active');
+        loginForm.classList.remove('active');
+      }
+    });
+
+    async function callAuthApi(path, loginId, password) {
+      const res = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ loginId, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, data };
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = loginForm.querySelector('.auth-submit');
+      const loginId = document.getElementById('loginId').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      submitBtn.disabled = true;
+      setAuthMessage('');
+
+      try {
+        const { ok, data } = await callAuthApi('/api/login', loginId, password);
+        if (!ok) {
+          setAuthMessage(data.error || '로그인에 실패했습니다.', 'error');
+          return;
+        }
+        sessionStorage.setItem('helloPageLoginId', data.loginId);
+        showLoggedIn(data.loginId);
+        loginForm.reset();
+      } catch (err) {
+        setAuthMessage('서버에 연결할 수 없습니다.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = signupForm.querySelector('.auth-submit');
+      const loginId = document.getElementById('signupId').value.trim();
+      const password = document.getElementById('signupPassword').value;
+
+      submitBtn.disabled = true;
+      setAuthMessage('');
+
+      try {
+        const { ok, data } = await callAuthApi('/api/signup', loginId, password);
+        if (!ok) {
+          setAuthMessage(data.error || '회원가입에 실패했습니다.', 'error');
+          return;
+        }
+        signupForm.reset();
+        window.location.href = 'signup-success.html';
+        return;
+      } catch (err) {
+        setAuthMessage('서버에 연결할 수 없습니다.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      sessionStorage.removeItem('helloPageLoginId');
+      showLoggedOut();
+    });
+
+    const savedLoginId = sessionStorage.getItem('helloPageLoginId');
+    if (savedLoginId) {
+      showLoggedIn(savedLoginId);
+    }
+  </script>
+
+</body>
+</html>

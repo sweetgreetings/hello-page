@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAG 챗봇 | 홍정희 연구원</title>
+<style>
+  :root {
+    --navy: #003668;
+    --navy-dark: #002347;
+    --red: #e6002d;
+    --gray: #595757;
+    --bg: #f4f7fb;
+    --card-bg: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+      "Malgun Gothic", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--gray);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: var(--navy);
+    color: #fff;
+  }
+
+  .top-bar .back-link {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .top-bar .title {
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .top-bar .spacer {
+    width: 64px;
+  }
+
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .main-col {
+    flex: 1 1 460px;
+    min-width: 0;
+  }
+
+  .sidebar {
+    flex: 1 1 260px;
+    max-width: 320px;
+    position: sticky;
+    top: 20px;
+  }
+
+  .panel {
+    background: var(--card-bg);
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(0, 54, 104, 0.08);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .panel h2 {
+    font-size: 1rem;
+    color: var(--navy);
+    margin-bottom: 14px;
+    padding-left: 10px;
+    border-left: 4px solid var(--red);
+  }
+
+  .upload-zone {
+    display: block;
+    border: 2px dashed #c9d6e8;
+    border-radius: 14px;
+    padding: 28px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .upload-zone:hover,
+  .upload-zone.dragover {
+    border-color: var(--navy);
+    background: #f0f5fc;
+  }
+
+  .upload-zone input {
+    display: none;
+  }
+
+  .upload-zone .label {
+    color: var(--navy-dark);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .upload-zone .hint {
+    font-size: 0.82rem;
+    color: #9aa5b4;
+    margin-top: 6px;
+  }
+
+  .doc-list {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .doc-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f7f9fc;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.86rem;
+  }
+
+  .doc-item .doc-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--navy-dark);
+    font-weight: 600;
+  }
+
+  .doc-item .doc-status {
+    font-size: 0.78rem;
+    font-weight: 700;
+    flex: 0 0 auto;
+  }
+
+  .doc-item .doc-status.loading { color: #d98c00; }
+  .doc-item .doc-status.done { color: #1a7f37; }
+  .doc-item .doc-status.error { color: var(--red); }
+
+  .ready-banner {
+    margin-top: 14px;
+    background: #e8f6ec;
+    color: #1a7f37;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-align: center;
+    display: none;
+  }
+
+  .ready-banner.show {
+    display: block;
+  }
+
+  .chat-log {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 160px;
+    max-height: 50vh;
+    overflow-y: auto;
+    padding: 4px;
+  }
+
+  .msg {
+    max-width: 85%;
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 0.92rem;
+    white-space: pre-wrap;
+    line-height: 1.55;
+  }
+
+  .msg.user {
+    align-self: flex-end;
+    background: var(--navy);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg.assistant {
+    align-self: flex-start;
+    background: #f0f4fa;
+    color: #2b3648;
+    border-bottom-left-radius: 4px;
+  }
+
+  .msg.error {
+    align-self: flex-start;
+    background: #fdeceb;
+    color: var(--red);
+    border-bottom-left-radius: 4px;
+  }
+
+  .msg.thinking {
+    align-self: flex-start;
+    background: #f0f4fa;
+    color: #9aa5b4;
+    font-style: italic;
+  }
+
+  .empty-hint {
+    color: #9aa5b4;
+    font-size: 0.86rem;
+    text-align: center;
+    padding: 30px 0;
+  }
+
+  .chat-input-row {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .chat-input-row input {
+    flex: 1;
+    border: 1px solid #dbe3ee;
+    border-radius: 999px;
+    padding: 12px 18px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .chat-input-row input:focus {
+    border-color: var(--navy);
+  }
+
+  .chat-input-row input:disabled {
+    background: #f4f7fb;
+    cursor: not-allowed;
+  }
+
+  .chat-input-row button {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 0 24px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition: background 0.15s ease;
+  }
+
+  .chat-input-row button:hover:not(:disabled) {
+    background: var(--navy-dark);
+  }
+
+  .chat-input-row button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .input-hint {
+    margin-top: 8px;
+    font-size: 0.76rem;
+    color: #9aa5b4;
+    text-align: center;
+  }
+
+  .conv-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+
+  .conv-empty {
+    color: #9aa5b4;
+    font-size: 0.84rem;
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .conv-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #f7f9fc;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .conv-item:hover {
+    background: #eef3fa;
+  }
+
+  .conv-item.selected {
+    border-color: var(--navy);
+    background: #eaf1fa;
+  }
+
+  .conv-item .conv-title {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--navy-dark);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .conv-item .conv-date {
+    margin-top: 3px;
+    font-size: 0.74rem;
+    color: #9aa5b4;
+  }
+
+  .conv-actions {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .conv-actions button {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 0;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s ease;
+  }
+
+  .conv-actions button:hover:not(:disabled) {
+    background: var(--navy-dark);
+  }
+
+  .conv-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .conv-actions button.danger {
+    background: #fdeceb;
+    color: var(--red);
+  }
+
+  .conv-actions button.danger:hover:not(:disabled) {
+    background: #fbd9d6;
+  }
+
+  .conv-actions button.outline {
+    background: #fff;
+    color: var(--navy);
+    border: 2px solid var(--navy);
+  }
+
+  .conv-actions button.outline:hover:not(:disabled) {
+    background: #eef3fa;
+  }
+
+  .conv-status {
+    margin-top: 10px;
+    font-size: 0.78rem;
+    text-align: center;
+    min-height: 1.2em;
+    color: #9aa5b4;
+  }
+
+  .conv-status.success {
+    color: #1a7f37;
+  }
+
+  .conv-status.error {
+    color: var(--red);
+  }
+
+  @media (max-width: 760px) {
+    .sidebar {
+      position: static;
+      max-width: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="index.html" class="back-link">← 홈으로</a>
+    <div class="title">RAG 챗봇</div>
+    <div class="spacer"></div>
+  </div>
+
+  <main>
+    <div class="main-col">
+      <div class="panel">
+        <h2>문서 업로드</h2>
+        <label class="upload-zone" id="uploadZone">
+          <input type="file" id="fileInput" accept="application/pdf" multiple>
+          <div class="label">📄 클릭하거나 PDF 파일을 끌어다 놓으세요</div>
+          <div class="hint">여러 개의 PDF를 올릴 수 있어요</div>
+        </label>
+        <div class="doc-list" id="docList"></div>
+        <div class="ready-banner" id="readyBanner"></div>
+      </div>
+
+      <div class="panel">
+        <h2>대화</h2>
+        <div class="chat-log" id="chatLog">
+          <div class="empty-hint" id="emptyHint">문서를 올리고 궁금한 점을 물어보세요.</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="questionInput" placeholder="문서 내용에 대해 물어보세요" disabled>
+          <button type="button" id="sendBtn" disabled>보내기</button>
+        </div>
+        <div class="input-hint">답변은 업로드한 문서 내용만을 근거로 제공됩니다.</div>
+      </div>
+    </div>
+
+    <aside class="panel sidebar">
+      <h2>저장된 대화</h2>
+      <div class="conv-list" id="convList">
+        <div class="conv-empty" id="convEmpty">저장된 대화가 없습니다.</div>
+      </div>
+      <div class="conv-actions">
+        <button type="button" id="convSaveBtn">저장</button>
+        <button type="button" id="convLoadBtn" class="outline" disabled>불러오기</button>
+        <button type="button" id="convDeleteBtn" class="danger" disabled>삭제</button>
+        <button type="button" id="convNewBtn" class="outline">새 대화</button>
+      </div>
+      <div class="conv-status" id="convStatus"></div>
+    </aside>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const fileInput = document.getElementById('fileInput');
+    const uploadZone = document.getElementById('uploadZone');
+    const docList = document.getElementById('docList');
+    const readyBanner = document.getElementById('readyBanner');
+    const chatLog = document.getElementById('chatLog');
+    let emptyHint = document.getElementById('emptyHint');
+    const questionInput = document.getElementById('questionInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    const convListEl = document.getElementById('convList');
+    const convEmptyEl = document.getElementById('convEmpty');
+    const convSaveBtn = document.getElementById('convSaveBtn');
+    const convLoadBtn = document.getElementById('convLoadBtn');
+    const convDeleteBtn = document.getElementById('convDeleteBtn');
+    const convNewBtn = document.getElementById('convNewBtn');
+    const convStatusEl = document.getElementById('convStatus');
+
+    const documents = [];
+    const chatHistory = [];
+    const MAX_CONTEXT_CHARS = 60000;
+
+    let conversations = [];
+    let selectedConversationId = null;
+
+    function renderDocList() {
+      docList.innerHTML = '';
+      documents.forEach((doc) => {
+        const statusClass = doc.status === 'done' ? 'done' : doc.status === 'error' ? 'error' : 'loading';
+        const statusText = doc.status === 'done' ? '완료' : doc.status === 'error' ? '실패' : '처리 중...';
+
+        const item = document.createElement('div');
+        item.className = 'doc-item';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'doc-name';
+        nameEl.textContent = `📄 ${doc.name}`;
+
+        const statusEl = document.createElement('span');
+        statusEl.className = `doc-status ${statusClass}`;
+        statusEl.textContent = statusText;
+
+        item.appendChild(nameEl);
+        item.appendChild(statusEl);
+        docList.appendChild(item);
+      });
+    }
+
+    function updateReadyState() {
+      const readyDocs = documents.filter((d) => d.status === 'done');
+      const hasReady = readyDocs.length > 0;
+      readyBanner.classList.toggle('show', hasReady);
+      readyBanner.textContent = hasReady ? `문서 준비 완료 (${readyDocs.length}개)` : '';
+      questionInput.disabled = !hasReady;
+      sendBtn.disabled = !hasReady;
+    }
+
+    async function extractPdfText(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let text = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        text += content.items.map((item) => item.str).join(' ') + '\n\n';
+      }
+      return text.trim();
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList).filter((f) => f.type === 'application/pdf');
+      for (const file of files) {
+        const doc = { name: file.name, status: 'loading', text: '' };
+        documents.push(doc);
+        renderDocList();
+
+        try {
+          doc.text = await extractPdfText(file);
+          doc.status = doc.text ? 'done' : 'error';
+        } catch (err) {
+          doc.status = 'error';
+        }
+
+        renderDocList();
+        updateReadyState();
+      }
+    }
+
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('dragover');
+    });
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        handleFiles(e.dataTransfer.files);
+      }
+    });
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length) {
+        handleFiles(fileInput.files);
+        fileInput.value = '';
+      }
+    });
+
+    function appendMessage(role, text) {
+      if (emptyHint) {
+        emptyHint.remove();
+        emptyHint = null;
+      }
+      const msg = document.createElement('div');
+      msg.className = `msg ${role}`;
+      msg.textContent = text;
+      chatLog.appendChild(msg);
+      chatLog.scrollTop = chatLog.scrollHeight;
+      return msg;
+    }
+
+    function resetChatLog() {
+      chatLog.innerHTML = '';
+      emptyHint = document.createElement('div');
+      emptyHint.className = 'empty-hint';
+      emptyHint.textContent = '문서를 올리고 궁금한 점을 물어보세요.';
+      chatLog.appendChild(emptyHint);
+    }
+
+    function buildContext() {
+      return documents
+        .filter((d) => d.status === 'done')
+        .map((d) => `[파일: ${d.name}]\n${d.text}`)
+        .join('\n\n---\n\n')
+        .slice(0, MAX_CONTEXT_CHARS);
+    }
+
+    async function sendQuestion() {
+      const question = questionInput.value.trim();
+      if (!question) return;
+
+      appendMessage('user', question);
+      questionInput.value = '';
+      questionInput.disabled = true;
+      sendBtn.disabled = true;
+
+      const thinkingMsg = appendMessage('thinking', '생각하고 있어요...');
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question,
+            context: buildContext(),
+            history: chatHistory.slice(-8),
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        thinkingMsg.remove();
+
+        if (!res.ok) {
+          appendMessage('error', data.error || '답변을 가져오지 못했습니다.');
+          return;
+        }
+
+        appendMessage('assistant', data.answer);
+        chatHistory.push({ role: 'user', content: question });
+        chatHistory.push({ role: 'assistant', content: data.answer });
+      } catch (err) {
+        thinkingMsg.remove();
+        appendMessage('error', '서버에 연결할 수 없습니다.');
+      } finally {
+        questionInput.disabled = documents.every((d) => d.status !== 'done');
+        sendBtn.disabled = questionInput.disabled;
+        questionInput.focus();
+      }
+    }
+
+    sendBtn.addEventListener('click', sendQuestion);
+    questionInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendQuestion();
+      }
+    });
+
+    function setConvStatus(text, type) {
+      convStatusEl.textContent = text || '';
+      convStatusEl.className = 'conv-status' + (type ? ` ${type}` : '');
+    }
+
+    function formatDate(iso) {
+      return new Date(iso).toLocaleString('ko-KR', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+
+    function renderConvList() {
+      convListEl.innerHTML = '';
+
+      if (conversations.length === 0) {
+        convListEl.appendChild(convEmptyEl);
+        convLoadBtn.disabled = true;
+        convDeleteBtn.disabled = true;
+        return;
+      }
+
+      conversations.forEach((conv) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'conv-item' + (conv.id === selectedConversationId ? ' selected' : '');
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'conv-title';
+        titleEl.textContent = conv.title;
+
+        const dateEl = document.createElement('div');
+        dateEl.className = 'conv-date';
+        dateEl.textContent = formatDate(conv.created_at);
+
+        item.appendChild(titleEl);
+        item.appendChild(dateEl);
+
+        item.addEventListener('click', () => {
+          selectedConversationId = conv.id;
+          renderConvList();
+          loadConversation(conv.id);
+        });
+
+        convListEl.appendChild(item);
+      });
+
+      convLoadBtn.disabled = !selectedConversationId;
+      convDeleteBtn.disabled = !selectedConversationId;
+    }
+
+    async function fetchConversations() {
+      try {
+        const res = await fetch('/api/conversations');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setConvStatus(data.error || '목록을 가져오지 못했습니다.', 'error');
+          return;
+        }
+        conversations = data.conversations || [];
+        renderConvList();
+      } catch (err) {
+        setConvStatus('서버에 연결할 수 없습니다.', 'error');
+      }
+    }
+
+    async function saveCurrentConversation() {
+      if (chatHistory.length === 0) {
+        setConvStatus('저장할 대화가 없습니다.', 'error');
+        return;
+      }
+
+      convSaveBtn.disabled = true;
+      setConvStatus('저장하는 중...');
+
+      try {
+        const readyDocs = documents
+          .filter((d) => d.status === 'done')
+          .map((d) => ({ name: d.name, text: d.text }));
+
+        const res = await fetch('/api/conversations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ documents: readyDocs, messages: chatHistory }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          setConvStatus(data.error || '저장하지 못했습니다.', 'error');
+          return;
+        }
+
+        setConvStatus('저장되었습니다.', 'success');
+        await fetchConversations();
+      } catch (err) {
+        setConvStatus('서버에 연결할 수 없습니다.', 'error');
+      } finally {
+        convSaveBtn.disabled = false;
+      }
+    }
+
+    async function loadConversation(id) {
+      setConvStatus('불러오는 중...');
+
+      try {
+        const res = await fetch(`/api/conversation?id=${encodeURIComponent(id)}`);
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          setConvStatus(data.error || '불러오지 못했습니다.', 'error');
+          return;
+        }
+
+        const conv = data.conversation;
+
+        documents.length = 0;
+        (conv.documents || []).forEach((d) => {
+          documents.push({ name: d.name, text: d.text, status: 'done' });
+        });
+        renderDocList();
+        updateReadyState();
+
+        chatHistory.length = 0;
+        resetChatLog();
+        (conv.messages || []).forEach((m) => {
+          appendMessage(m.role, m.content);
+          chatHistory.push({ role: m.role, content: m.content });
+        });
+
+        selectedConversationId = id;
+        renderConvList();
+        setConvStatus(`"${conv.title}" 대화를 불러왔습니다.`, 'success');
+      } catch (err) {
+        setConvStatus('서버에 연결할 수 없습니다.', 'error');
+      }
+    }
+
+    async function deleteSelectedConversation() {
+      if (!selectedConversationId) return;
+      if (!window.confirm('이 대화를 삭제할까요?')) return;
+
+      convDeleteBtn.disabled = true;
+      setConvStatus('삭제하는 중...');
+
+      try {
+        const res = await fetch(`/api/conversation?id=${encodeURIComponent(selectedConversationId)}`, {
+          method: 'DELETE',
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          setConvStatus(data.error || '삭제하지 못했습니다.', 'error');
+          return;
+        }
+
+        selectedConversationId = null;
+        setConvStatus('삭제되었습니다.', 'success');
+        await fetchConversations();
+      } catch (err) {
+        setConvStatus('서버에 연결할 수 없습니다.', 'error');
+      } finally {
+        convDeleteBtn.disabled = !selectedConversationId;
+      }
+    }
+
+    function startNewConversation() {
+      documents.length = 0;
+      chatHistory.length = 0;
+      renderDocList();
+      updateReadyState();
+      resetChatLog();
+      selectedConversationId = null;
+      renderConvList();
+      setConvStatus('');
+    }
+
+    convSaveBtn.addEventListener('click', saveCurrentConversation);
+    convLoadBtn.addEventListener('click', () => {
+      if (selectedConversationId) loadConversation(selectedConversationId);
+    });
+    convDeleteBtn.addEventListener('click', deleteSelectedConversation);
+    convNewBtn.addEventListener('click', startNewConversation);
+
+    fetchConversations();
+  </script>
+
+</body>
+</html>
